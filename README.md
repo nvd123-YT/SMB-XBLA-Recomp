@@ -1,80 +1,58 @@
-<p align="center"><img src="docs/banner.png" alt="Adventure Pants Recomp"></p>
+# Super Meat Boy - XBLA Recompilation
 
-# Adventure Pants Recomp
+An experimental native recompilation project for the Xbox 360 / Xbox Live Arcade release of **Super Meat Boy** (title ID **58410A5A**), using [ReXGlue](https://github.com/rexglue/rexglue-sdk).
 
-**The Fancy Pants Adventures (Xbox Live Arcade) running natively on Windows**, recompiled from the Xbox 360 game with ReXGlue. Up to 4K at a locked 60 FPS, set up from your own copy in a couple of clicks.
+**Status: early bring-up. This repository does not yet contain a playable build.** The first milestone is to extract the user's own XBLA package, generate the PowerPC-to-C++ project locally, and build a native macOS test application. Windows and Linux builds are planned on the same ReXGlue project.
 
-## Get it on RecompLauncher
-The easiest way to play is **[RecompLauncher](https://recomplauncher.com)**. It installs the recomp, finds your copy, sets it up and keeps it updated, with every setting on the game's page.
+## Targets
 
-## What's in it
-- The Xbox Live Arcade game recompiled to native PC code, not emulated
-- Up to 4K, holding 60 FPS
-- A setup screen on first launch: drop in your package or its folder and it's ready
-- Settings for resolution (720p, 1440p, 4K), anti-aliasing, 16x texture filtering, V-Sync and variable refresh
-- Escape switches between fullscreen and a window
-- An FPS counter, off by default
-- Works with Xbox, PlayStation and most other controllers
-- Full RecompLauncher support: Easy Setup, settings in the launcher and save backups
+| Platform | Intended package | ReXGlue CMake preset |
+| --- | --- | --- |
+| macOS Apple Silicon | .app | mac-arm64 |
+| macOS Intel | .app | mac-amd64 |
+| Windows x64 | .exe | win-amd64 |
+| Linux x64 | AppImage / portable package | linux-amd64 |
 
-## What you need
-- Windows 10 or 11 (64-bit) and a DirectX 12 graphics card
-- Your **own** copy of The Fancy Pants Adventures for **Xbox Live Arcade**. No game files are included.
+The current bootstrap and build scripts target macOS first. Windows/Linux packaging and runtime validation are not complete.
 
-## Which files work
-| | File name | Size |
-|---|---|---|
-| Xbox Live Arcade package | `6BD7BB6917CE7BC0B816C280ACFD9BD78471228258` | 409,088,000 bytes (390 MB) |
+## First build on macOS
 
-The package has no file extension. That's normal, so leave the name as it is. In a dump it sits in `58410A9F/000D0000/`. You can pick the package itself or the folder that holds `58410A9F`.
+1. Clone this repository.
+2. Keep your own Super Meat Boy XBLA package in Downloads. The expected Vimm-style folder layout is Super Meat Boy (World) (XBLA)/58410A5A/000D0000/package.
+3. From the repository root, run:
 
-> [!TIP]
-> ### 💙 Enjoying the recomp?
-> If you've gotten some enjoyment out of this project, donations and love are always appreciated. Every bit helps keep these projects growing. Thank you!
->
-> [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ripalda)
+   bash scripts/bootstrap-macos.sh
 
-## Install by hand
-1. Download `AdventurePantsRecomp-v1.0.0-Windows-x64.zip` from [Releases](../../releases) and unzip it anywhere.
-2. Run `AdventurePantsRecomp.exe`.
-3. On the setup screen, drop in your package or its folder, or use Choose file. It unpacks once (about 390 MB) and the game starts.
+   The script can also take the full package path as its first argument.
+4. After code generation succeeds, the bootstrap starts the macOS build. To rebuild later, run:
 
-To update, unzip the new version over the old one. Your game files, saves and settings stay.
+   bash scripts/build-macos.sh
 
-<p align="center"><img src="docs/setup.png" alt="Setup screen" width="720"></p>
+The bootstrap uses the ReXGlue 0.12.0 macOS SDK package. It checks for Xcode, CMake and Ninja, downloads the matching SDK into .tools when needed, verifies the STFS package signature and title ID, extracts the game locally, and runs ReXGlue init and codegen.
 
-## Controls
-| Key | Does |
-|---|---|
-| Controller | Same as the Xbox 360 version |
-| Escape | Fullscreen or windowed |
-| F3 | Performance overlay |
+See BUILDING.md for prerequisites, local paths, and troubleshooting.
 
-## Settings
-Change them on the game's page in RecompLauncher, or in `AdventurePantsRecomp.toml` next to the exe:
+## What belongs in GitHub
 
-| Setting | Values |
-|---|---|
-| `resolution_scale` | `1` 720p, `2` 1440p, `3` 4K |
-| `swap_post_effect` | `"none"`, `"fxaa"`, `"fxaa_extreme"` |
-| `anisotropic_override` | `-1` game's own, `2` to `5` (5 is 16x) |
-| `fullscreen`, `vsync`, `show_fps` | `true` or `false` |
+This repository contains project scaffolding, build scripts, original host-side code, documentation, and permitted fixes.
 
-Saves are in `Documents\AdventurePantsRecomp`.
+The following stay on your machine and are excluded by .gitignore:
 
-## Reporting a problem
-Report bugs on the **[RIPALDA Discord](https://discord.gg/GgDE5Vynyu)**. Send the newest file from the `logs` folder next to the exe, with what you were doing and your settings.
+- The XBLA package and extracted default.xex / game assets in recomp/game/.
+- ReXGlue-generated game translation output in recomp/generated/.
+- Local build output and SDK downloads.
 
-## Building from source
-The whole source is in this repository. See [BUILDING.md](BUILDING.md). You need your own copy of the game to build it, and nothing from the game is stored here.
+ReXGlue-generated C++ is derived from the game's executable. Do not publish that translation output, original game assets, or the XBLA package unless you have the rights and permission to redistribute them. A private GitHub repository does not change those rights. The build scripts regenerate the code locally from the user's own copy.
 
-## Credits
-- **[elripalda](https://github.com/elripalda)**: the recomp, the setup screen, the RecompLauncher support and the art
-- **[ReXGlue](https://github.com/rexglue/rexglue-sdk)**: the static recompiler and runtime, which builds on [Xenia](https://github.com/xenia-project/xenia) and [XenonRecomp](https://github.com/hedge-dev/XenonRecomp)
-- [SDL3](https://github.com/libsdl-org/SDL) and [Dear ImGui](https://github.com/ocornut/imgui)
-- The Fancy Pants Adventures was created by Brad Borne
+## Technical approach
 
-## License
-This recomp's own code is under the [GPL-3.0](LICENSE). ReXGlue keeps its own BSD-style license. Neither covers the game, its artwork or its music.
+- ReXGlue 0.12.0 recompiles the Xbox 360 PowerPC executable into native C++.
+- The ReXGlue runtime supplies Xbox 360 system, graphics, audio and input compatibility layers.
+- ReXGlue's CMake presets target Windows, Linux and macOS. macOS uses the SDK's Vulkan/MoltenVK path.
+- The first macOS build is a compatibility test, not a promise that all game features already work. Analysis errors or runtime gaps will need game-specific investigation.
 
-*An unofficial fan project, not affiliated with or endorsed by Brad Borne, Over the Top Games, Electronic Arts or Microsoft. No game files are included.*
+## Credits and licensing
+
+This repository began as a fork of [Adventure Pants Recomp](https://github.com/elripalda/adventure-pants-recomp) by elripalda. The original project was distributed under GPL-3.0; this fork retains the repository's GPL-3.0 license and attribution for that starting point.
+
+[ReXGlue](https://github.com/rexglue/rexglue-sdk) is a separate project with its own licenses. Super Meat Boy, its code, artwork, audio and other game content remain the property of their respective rights holders. This repository is unofficial and is not affiliated with Team Meat, Microsoft or Nintendo.

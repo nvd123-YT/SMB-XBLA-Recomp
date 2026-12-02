@@ -1,9 +1,28 @@
-# Generated from the game's code, built on your own machine
-project/generated/default/
-project/input/
-project/out/
-# Your unpacked game, settings and builds
-AdventurePantsRecomp/
-release/
+.DS_Store
+.tools/
 logs/
-*.log
+release/
+dist/
+build/
+out/
+
+/recomp/game/
+/recomp/generated/
+/recomp/out/
+*.xex
+*.xex1
+*.xexp
+*.LIVE
+*.PIRS
+*.CON
+
+**/generated/
+**/CMakeUserPresets.json
+**/CMakeCache.txt
+**/CMakeFiles/
+**/*.dSYM/
+**/*.app/
+**/*.dylib
+**/*.dll
+**/*.so
+**/*.exe
